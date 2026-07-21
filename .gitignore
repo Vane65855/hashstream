@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.binlog
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Test results
+TestResults/
+coverage/
+*.trx
+
+# Local environment
+.env
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Local-only folders
+docs/
