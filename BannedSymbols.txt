@@ -1,0 +1,8 @@
+P:System.DateTime.Now;Use TimeProvider (injected) or DateTime.UtcNow so time is testable and zone-unambiguous
+M:System.Threading.Thread.Sleep(System.Int32);Use Task.Delay with a CancellationToken
+M:System.Threading.Thread.Sleep(System.TimeSpan);Use Task.Delay with a CancellationToken
+P:System.Threading.Tasks.Task`1.Result;Await the task instead of blocking on it
+M:System.Threading.Tasks.Task.Wait;Await the task instead of blocking on it
+M:System.Threading.Tasks.Task.Wait(System.Int32);Await the task instead of blocking on it
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Await the task instead of blocking on it
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Await the task instead of blocking on it

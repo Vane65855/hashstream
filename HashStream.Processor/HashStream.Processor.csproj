@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Polly.Core" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HashStream.Contracts\HashStream.Contracts.csproj" />
+    <ProjectReference Include="..\HashStream.Messaging\HashStream.Messaging.csproj" />
+    <ProjectReference Include="..\HashStream.Persistence\HashStream.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

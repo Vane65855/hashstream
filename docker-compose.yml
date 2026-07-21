@@ -1,0 +1,91 @@
+name: hashstream
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: hashstream-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-dev_root_pw}
+      MARIADB_DATABASE: hashstream
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./infra/mariadb/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: hashstream-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-hashstream}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-dev_rabbit_pw}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: HashStream.Api/Dockerfile
+    container_name: hashstream-api
+    environment:
+      RabbitMq__Host: rabbitmq
+      RabbitMq__User: ${RABBITMQ_USER:-hashstream}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-dev_rabbit_pw}
+      Database__ConnectionString: "Server=mariadb;Port=3306;Database=hashstream;User ID=hashstream_app;Password=app_dev_pw"
+      Database__MigrationsConnectionString: "Server=mariadb;Port=3306;Database=hashstream;User ID=hashstream_migrations;Password=migrations_dev_pw"
+      Serilog__WriteTo__0__Args__formatter: "Serilog.Formatting.Compact.CompactJsonFormatter, Serilog.Formatting.Compact"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  processor:
+    build:
+      context: .
+      dockerfile: HashStream.Processor/Dockerfile
+    container_name: hashstream-processor
+    environment:
+      RabbitMq__Host: rabbitmq
+      RabbitMq__User: ${RABBITMQ_USER:-hashstream}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-dev_rabbit_pw}
+      Database__ConnectionString: "Server=mariadb;Port=3306;Database=hashstream;User ID=hashstream_app;Password=app_dev_pw"
+      Database__MigrationsConnectionString: "Server=mariadb;Port=3306;Database=hashstream;User ID=hashstream_migrations;Password=migrations_dev_pw"
+      Serilog__WriteTo__0__Args__formatter: "Serilog.Formatting.Compact.CompactJsonFormatter, Serilog.Formatting.Compact"
+    ports:
+      - "8081:8080"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mariadb-data:
